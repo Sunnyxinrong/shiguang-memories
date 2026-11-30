@@ -1,0 +1,62 @@
+# Local-only deployment exercise. Never uses .env, .env.pilot or real model credentials.
+name: shiguang-engineering-smoke
+services:
+  app:
+    build:
+      context: ..
+    image: shiguang-engineering-smoke:local
+    init: true
+    environment:
+      NODE_ENV: production
+      APP_MODE: pilot
+      HOST: 0.0.0.0
+      PORT: 3210
+      PUBLIC_ORIGIN: https://localhost:13443
+      AUTH_USERNAME: family
+      AUTH_PASSWORD_HASH: ${SMOKE_PASSWORD_HASH:?请通过 npm run test:deploy 执行}
+      DATA_DIR: /app/data
+    volumes: [smoke-data:/app/data]
+    read_only: true
+    tmpfs: [/tmp:size=32m,mode=1777]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3210/api/health',{headers:{Host:'localhost:13443'}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  caddy:
+    image: caddy:2.11.7-alpine
+    ports: ["127.0.0.1:13443:443"]
+    volumes: [./Caddyfile.smoke:/etc/caddy/Caddyfile:ro, smoke-caddy:/data]
+    depends_on:
+      app: {condition: service_healthy}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+  backup:
+    image: shiguang-engineering-smoke:local
+    init: true
+    command: [node, scripts/backup-loop.mjs]
+    environment:
+      DATA_DIR: /app/data
+      BACKUP_DIR: /app/backups
+      BACKUP_PASSWORD_FILE: /run/secrets/backup_password
+    secrets: [backup_password]
+    volumes: [smoke-data:/app/data, smoke-backups:/app/backups]
+    depends_on:
+      app: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp:size=512m,mode=1777]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+secrets:
+  backup_password:
+    file: ${SMOKE_BACKUP_FILE:?请通过 npm run test:deploy 执行}
+volumes:
+  smoke-data:
+  smoke-caddy:
+  smoke-backups:

@@ -1,0 +1,32 @@
+{
+  "name": "shiguang-memories",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "拾光：今天说一句，慢慢留下一生。适老化日常口述记忆应用。",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "check": "node scripts/check.mjs",
+    "check:deepseek": "node scripts/check-deepseek.mjs",
+    "pilot:init": "node scripts/init-pilot.mjs",
+    "start:pilot": "node --env-file=.env.pilot server/index.mjs",
+    "pilot:check": "node --env-file=.env.pilot scripts/preflight.mjs",
+    "backup": "node --env-file=.env.pilot scripts/backup.mjs",
+    "check:speech": "node scripts/check-speech.mjs",
+    "check:sources": "node scripts/check-sources.mjs",
+    "test:deploy": "node scripts/deployment-smoke.mjs",
+    "test:deploy:config": "node scripts/deployment-smoke.mjs --config-only",
+    "start:railway": "node scripts/start-railway.mjs",
+    "cloud:init": "node scripts/prepare-cloud.mjs",
+    "check:release": "node scripts/check-release.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.22.0"
+  }
+}

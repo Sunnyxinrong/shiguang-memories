@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" fill="none">
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#ebeade"/><stop offset="1" stop-color="#dce7d8"/></linearGradient><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fbf6e6"/><stop offset="1" stop-color="#eae6d5"/></linearGradient><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#54644a" opacity=".1"/></pattern></defs>
+<rect x="151" y="25" width="282" height="340" rx="142" fill="#d0dbca"/>
+<path d="M173 352V167a119 119 0 0 1 238 0v185" fill="url(#sky)"/>
+<circle cx="333" cy="130" r="38" fill="#e5bd7a" opacity=".85"/>
+<path d="M172 258c82-56 132-54 241-6v100H172" fill="#b3c4a8"/>
+<path d="M174 296c114-59 163-11 239-17v77H174" fill="#8fa78c"/>
+<path d="M173 334c71-18 126-19 239 4v26H173" fill="#6e8c72"/>
+<path d="M292 28v336M154 210h274" stroke="#f8f6e9" stroke-width="11"/>
+<path d="M128 364h325" stroke="#b7bda7" stroke-width="9" stroke-linecap="round"/>
+<path d="m405 362 18-103h57l12 103" fill="#b77e5b"/>
+<ellipse cx="451" cy="260" rx="29" ry="8" fill="#996b4e"/>
+<path d="M452 263c-3-48 7-88 18-125m-20 94c-26-20-40-46-39-70m42 43c28-7 49-25 56-47" stroke="#5c7757" stroke-width="3"/>
+<path d="M464 166c-17-28-4-46 14-57 12 25 4 40-14 57M447 225c-26-1-41-17-45-38 29 1 43 12 45 38M461 193c1-25 22-37 47-35-9 23-23 36-47 35M452 250c-23 3-41-7-48-25 24-3 42 6 48 25" fill="#71876a"/>
+<g transform="rotate(-9 163 316)"><rect x="74" y="268" width="160" height="88" rx="4" fill="#a9b2a0"/><rect x="79" y="262" width="151" height="88" rx="3" fill="url(#paper)"/><path d="M155 265v82" stroke="#d8d1bc"/><path d="M92 284h45m-45 12h45m-45 12h33m48-24h41m-41 12h41m-41 12h30" stroke="#b9b6a1" stroke-width="2" stroke-linecap="round"/></g>
+<path d="M246 316h59v36c0 14-59 14-59 0v-36" fill="#e7d0a6"/><ellipse cx="275" cy="316" rx="29" ry="7" fill="#f5e7cd"/><ellipse cx="275" cy="316" rx="22" ry="4" fill="#8b795f"/><path d="M305 321c24-4 26 28 0 25" stroke="#e7d0a6" stroke-width="8"/><path d="M267 298c-8-12 10-14 2-27m13 25c-8-12 10-14 2-27" stroke="#f6f6eb" stroke-width="3" stroke-linecap="round"/>
+<path d="M77 164c14-3 18-9 18-21 4 11 10 18 23 18-13 2-19 9-20 21-3-12-8-17-21-18" fill="#baa279"/>
+<circle cx="469" cy="88" r="4" fill="#c6b28b"/><circle cx="113" cy="233" r="3" fill="#a7b49c"/>
+<rect width="640" height="400" fill="url(#grain)"/>
+</svg>

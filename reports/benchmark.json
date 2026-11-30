@@ -1,0 +1,42 @@
+{
+  "dataset": "40 条开发者编写的合成回归样本；非独立盲测 holdout，非真实老人语音，不含 ASR 误差。仅测本地规则基线，不代表实际用户准确率。",
+  "samples": 40,
+  "yearAccuracy": 1,
+  "peopleExactAccuracy": 0.95,
+  "peoplePrecision": 1,
+  "peopleRecall": 0.9393939393939394,
+  "peopleF1": 0.96875,
+  "failures": [
+    {
+      "sample": 33,
+      "text": "我想起张伯伯当年对我的照顾。",
+      "expected": {
+        "year": null,
+        "people": [
+          "张伯伯"
+        ]
+      },
+      "actual": {
+        "year": null,
+        "people": []
+      }
+    },
+    {
+      "sample": 34,
+      "text": "我的朋友阿芳很会唱歌。",
+      "expected": {
+        "year": null,
+        "people": [
+          "朋友",
+          "阿芳"
+        ]
+      },
+      "actual": {
+        "year": null,
+        "people": [
+          "朋友"
+        ]
+      }
+    }
+  ]
+}

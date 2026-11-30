@@ -1,0 +1,5 @@
+{$DOMAIN} {
+    header Strict-Transport-Security "max-age=31536000"
+    # Keep the original Host (including its port); WebSocket upgrade is automatic.
+    reverse_proxy app:3210
+}

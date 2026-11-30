@@ -1,0 +1,24 @@
+data/
+.env
+.env.*
+!.env.example
+*.env
+*.env.bak
+node_modules/
+test-results/
+*.log
+.private/
+backups/
+# Publish selected documentation and synthetic benchmarks only.
+reports/*
+!reports/shanghai-validation-guide.md
+!reports/retro-design.md
+!reports/github-deployment.md
+!reports/benchmark.json
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.wav
+*.webm
+*.mp3
+*.sgbak

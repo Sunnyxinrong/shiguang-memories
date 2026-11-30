@@ -1,0 +1,12 @@
+import '../server/config.mjs';
+import {securityConfig} from '../server/auth.mjs';
+import {access,readFile} from 'node:fs/promises';
+import {volcAvailable} from '../server/config.mjs';
+const deployment=process.argv.includes('--deploy'),security=securityConfig();
+if(!security.pilot)throw new Error('试用版必须设置 APP_MODE=pilot。');
+if(deployment && (!process.env.DOMAIN || process.env.DOMAIN.endsWith('.invalid') || !/^[a-zA-Z0-9][a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(process.env.DOMAIN)))throw new Error('部署前请在 .env.pilot 将 DOMAIN 改为自己的真实域名，并设置 DNS。');
+if(!process.env.BACKUP_PASSWORD_FILE)throw new Error('缺少独立备份口令文件。');
+await access(process.env.BACKUP_PASSWORD_FILE);if((await readFile(process.env.BACKUP_PASSWORD_FILE,'utf8')).trim().length<20)throw new Error('备份口令太短。');
+console.log('通过：家庭登录、来源地址与独立备份口令已配置。');
+console.log(volcAvailable()?'语音凭据已填写；仍需真实录音核验，不能据此报告识别准确率。':'上海话语音凭据待在 .env.speech.local 填写。');
+console.log(deployment?'配置检查通过。证书、DNS、防火墙、恢复演练仍需在目标服务器核验。':'本机受保护试用可启动；尚未公开部署。');

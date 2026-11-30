@@ -1,0 +1,66 @@
+name: shiguang-family
+services:
+  app:
+    build: .
+    image: shiguang-family:local
+    restart: unless-stopped
+    init: true
+    env_file: [.env.pilot, .env.speech.local]
+    environment:
+      APP_MODE: pilot
+      HOST: 0.0.0.0
+      PORT: 3210
+      PUBLIC_ORIGIN: https://${DOMAIN:?请在 .env.pilot 配置自己的域名}
+      DATA_DIR: /app/data
+    volumes: [family-data:/app/data]
+    expose: ["3210"]
+    read_only: true
+    tmpfs: [/tmp:size=32m,mode=1777]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 100
+    mem_limit: 512m
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3210/api/health',{headers:{Host:new URL(process.env.PUBLIC_ORIGIN).host}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  caddy:
+    image: caddy:2.11.7-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?请配置域名}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [./deploy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy-data:/data, caddy-config:/config]
+    depends_on:
+      app: {condition: service_healthy}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+  backup:
+    image: shiguang-family:local
+    restart: unless-stopped
+    init: true
+    command: [node, scripts/backup-loop.mjs]
+    environment:
+      DATA_DIR: /app/data
+      BACKUP_DIR: /app/backups
+      BACKUP_PASSWORD_FILE: /run/secrets/backup_password
+    secrets: [backup_password]
+    volumes: [family-data:/app/data, family-backups:/app/backups]
+    depends_on:
+      app: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp:size=512m,mode=1777]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+secrets:
+  backup_password:
+    file: ./.private/backup-password
+volumes:
+  family-data:
+  family-backups:
+  caddy-data:
+  caddy-config:
