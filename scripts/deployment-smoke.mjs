@@ -17,7 +17,9 @@ const id=randomUUID(),project='shiguang-engineering-smoke-'+id.slice(0,8),base=r
 if(!work.startsWith(base+sep) || !/^shiguang-engineering-smoke-[a-f0-9]{8}$/.test(project))throw Error('不正确的测试隔离路径。');
 await mkdir(work,{recursive:true,mode:0o700});
 const password=randomBytes(24).toString('base64url'),backupPassword=randomBytes(32).toString('base64url'),envFile=join(work,'deploy.env');
-await writeFile(join(work,'backup-password'),backupPassword,{flag:'wx',mode:0o600});
+// The temporary parent is 0700. The bind-mounted synthetic secret must be readable
+// by container UID 1000 even when the host runner uses a different UID.
+await writeFile(join(work,'backup-password'),backupPassword,{flag:'wx',mode:0o444});
 await writeFile(envFile,`SMOKE_PASSWORD_HASH=${await hashPassword(password)}\nSMOKE_BACKUP_FILE=${join(work,'backup-password').replaceAll('\\','/')}\n`,{flag:'wx',mode:0o600});
 const args=['compose','-f','tests/compose.smoke.yaml','--env-file',envFile,'--project-name',project];
 const report={generatedAt:new Date().toISOString(),scope:'isolated-local-synthetic',status:'running',checks:[],engine:null};
@@ -65,7 +67,7 @@ try{
     try{assert.equal(db.prepare('SELECT text FROM sources').get().text,original);assert.equal(db.prepare('SELECT included FROM stories').get().included,0);assert.deepEqual(Buffer.from(db.prepare('SELECT data FROM audio WHERE id=?').get(audioId).data),wav);assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n,0);}finally{db.close();}passed('Container backup secret readable; encrypted backup restores evidence and clears sessions');
     assert.equal((await https('/api/logout',{method:'POST',headers:authHeaders,body:'{}'})).status,200);assert.equal((await https('/api/state',{headers:authHeaders})).status,401);passed('Logout revokes session through HTTPS proxy');report.status='passed';
   }
-}catch(e){if(report.status!=='blocked')report.status='failed';report.failedStage=stage;console.error(report.status==='blocked'?'Docker 引擎未就绪；容器运行验收尚未执行。':'部署演练未通过，阶段：'+stage+'。请查看本机输出排查。');process.exitCode=report.status==='blocked'?2:1;}
+}catch(e){if(report.status!=='blocked')report.status='failed';report.failedStage=stage;console.error(report.status==='blocked'?'Docker 引擎未就绪；容器运行验收尚未执行。':'部署演练未通过，阶段：'+stage+'。请查看本机输出排查。');if(e.stderr)console.error(e.stderr.replaceAll(password,'[redacted]').replaceAll(backupPassword,'[redacted]').slice(0,2000));process.exitCode=report.status==='blocked'?2:1;}
 finally{
   if(created){try{await docker(['down','--volumes','--remove-orphans'],60_000);}catch{report.cleanup='failed';process.exitCode=1;console.error('测试容器清理未完成；隔离项目名：'+project);}}
   await mkdir('reports',{recursive:true});await writeFile('reports/deployment-smoke-latest.json',JSON.stringify(report,null,2)+'\n');
