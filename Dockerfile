@@ -9,4 +9,4 @@ COPY --chown=node:node scripts ./scripts
 RUN mkdir /app/data /app/backups && chown node:node /app/data /app/backups
 USER node
 EXPOSE 3210
-CMD ["node","server/index.mjs"]
+CMD ["node","scripts/start.mjs"]

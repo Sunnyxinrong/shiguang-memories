@@ -149,9 +149,11 @@ export function createApp({ dataDir = config.dataDir, security = securityConfig(
   server.requestTimeout=30_000;server.headersTimeout=15_000;
   return { server, store, auth, speech };
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+export function startServer() {
   const { server, store, speech } = createApp();
   server.listen(config.port, config.host, () => console.log(`拾光已启动：http://${config.host}:${config.port}`));
   const shutdown = () => {speech.close();server.close(() => { store.close(); process.exit(0); });};
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+  return {server,store,speech};
 }
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) startServer();
