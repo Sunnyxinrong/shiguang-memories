@@ -35,7 +35,7 @@ try{
   else {
     stage='docker-engine';
     try{report.engine=(await exec('docker',['info','--format','{{.ServerVersion}}'],{timeout:15_000,windowsHide:true})).stdout.trim();}catch{report.status='blocked';throw new Error('Docker 引擎未就绪；未执行容器验收。');}
-    stage='image-and-services';created=true;await longDocker(['up','-d','--build','--wait','--wait-timeout','90']);passed('Image build, nonroot app, service health');
+    stage='image-and-services';await longDocker(['build','app']);created=true;await longDocker(['up','-d','--wait','--wait-timeout','90']);passed('Image build, nonroot app, service health');
     await waitFor(()=>docker(['cp','caddy:/data/caddy/pki/authorities/local/root.crt',join(work,'root.crt')]));ca=await readFile(join(work,'root.crt'));
     stage='https-auth';
     await waitFor(async()=>assert.equal((await https('/api/health')).status,200));

@@ -15,7 +15,7 @@ services:
     volumes: [family-data:/app/data]
     expose: ["3210"]
     read_only: true
-    tmpfs: [/tmp:size=32m,mode=1777]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     pids_limit: 100
@@ -40,6 +40,7 @@ services:
     mem_limit: 128m
   backup:
     image: shiguang-family:local
+    pull_policy: never
     restart: unless-stopped
     init: true
     command: [node, scripts/backup-loop.mjs]
@@ -52,7 +53,7 @@ services:
     depends_on:
       app: {condition: service_healthy}
     read_only: true
-    tmpfs: [/tmp:size=512m,mode=1777]
+    tmpfs: ["/tmp:size=512m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 768m

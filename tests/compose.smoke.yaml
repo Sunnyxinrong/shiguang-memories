@@ -17,7 +17,7 @@ services:
       DATA_DIR: /app/data
     volumes: [smoke-data:/app/data]
     read_only: true
-    tmpfs: [/tmp:size=32m,mode=1777]
+    tmpfs: ["/tmp:size=32m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     pids_limit: 100
@@ -38,6 +38,7 @@ services:
     security_opt: [no-new-privileges:true]
   backup:
     image: shiguang-engineering-smoke:local
+    pull_policy: never
     init: true
     command: [node, scripts/backup-loop.mjs]
     environment:
@@ -49,7 +50,7 @@ services:
     depends_on:
       app: {condition: service_healthy}
     read_only: true
-    tmpfs: [/tmp:size=512m,mode=1777]
+    tmpfs: ["/tmp:size=512m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     mem_limit: 768m
